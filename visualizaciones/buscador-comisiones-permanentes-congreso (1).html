@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de comisiones permanentes del Congreso</title>
+<style>
+:root{--verde:#01f3b3;--verde-oscuro:#01bc8b;--gris:#494949;--gris-medio:#aaaaaa;--gris-claro:#eeeeee;--fuente:'Helvetica Neue',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;font-family:var(--fuente)}
+body{margin:0;background:#fff;color:var(--gris)}
+.wrap{max-width:900px;margin:0 auto;padding:32px 24px 56px}
+h1{margin:0 0 8px;font-size:clamp(1.3rem,4vw,1.75rem);font-weight:700;line-height:1.3;color:#000}
+.destacado{background:var(--verde);padding:1px 4px;border-radius:3px}
+.subtitulo{margin:0 0 24px;font-size:15px;color:#555}
+.controles{display:flex;gap:12px;flex-wrap:wrap}
+.buscador{position:relative;flex:1 1 320px}
+.buscador svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:rgba(73,73,73,.7)}
+input,select,button{font-size:15px;color:var(--gris);background:#fff;border:1.5px solid var(--gris-medio);border-radius:4px;padding:11px 14px}
+.buscador input{width:100%;padding-left:42px;border-color:var(--verde)}
+select{max-width:100%;flex:0 1 300px}
+input:focus,select:focus,button:focus-visible{outline:none;border-color:var(--verde);box-shadow:0 0 0 3px rgba(1,243,179,.3)}
+button{cursor:pointer}button:hover{background:var(--verde);border-color:var(--verde)}
+.contador{margin:16px 0;font-size:13.5px;color:rgba(73,73,73,.85)}
+.tarjeta{border:1px solid var(--gris-claro);border-left:6px solid var(--verde);border-radius:4px;padding:16px 20px;margin-bottom:12px}
+.id{display:inline-block;background:var(--verde);color:var(--gris);font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:4px;margin-bottom:8px;text-decoration:none}
+.tarjeta h2{margin:0 0 8px;font-size:17px;font-weight:400;line-height:1.4;color:#000}
+.tarjeta h2 a{color:inherit;text-decoration:none}
+.tarjeta h2 a:hover{text-decoration:underline;text-decoration-color:var(--verde);text-decoration-thickness:3px}
+.tarjeta h2 a::after{content:"\2197";margin-left:8px;font-size:.8em;font-weight:700;color:var(--verde-oscuro)}
+.meta{font-size:13.5px;line-height:1.7}
+.meta span{display:inline-block;margin-right:24px}
+.frase{margin:10px 0 0}
+.frase-btn{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:none;font-size:13.5px;font-weight:700;color:var(--gris);cursor:pointer;text-decoration:underline;text-decoration-color:var(--verde);text-decoration-thickness:2px;text-underline-offset:3px}
+.frase-btn:hover{background:none;border-color:transparent}
+.frase-btn::after{content:"\25BE";color:var(--verde-oscuro);font-size:1em;transition:transform .15s}
+.frase-btn[aria-expanded="true"]::after{transform:rotate(180deg)}
+.grafico{margin:10px 0 0;padding:14px 16px;background:#fff;border:1px solid var(--gris-claro);border-radius:4px}
+.grafico h3{margin:0 0 10px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.barra{display:grid;grid-template-columns:86px 1fr 26px;align-items:center;gap:10px;margin:0 0 6px;font-size:13px;line-height:1.3}
+.barra:last-child{margin-bottom:0}
+.barra .pista{display:block;height:14px}
+.barra i{display:block;height:14px;border-radius:2px}
+.barra b{text-align:right;font-variant-numeric:tabular-nums}
+.ver{margin:12px 0 0;font-size:13px}
+.ver a{color:var(--gris);text-decoration-color:var(--verde);text-decoration-thickness:2px;text-underline-offset:3px}
+.ver a::after{content:" \2197";color:var(--verde-oscuro);font-weight:700}
+.ini{margin:10px 0 0;font-size:13.5px}
+.ini a{color:var(--gris);text-decoration-color:var(--verde);text-decoration-thickness:2px;text-underline-offset:3px}
+.ini a::after{content:" \2197";color:var(--verde-oscuro);font-weight:700}
+.nota-pie{margin:24px 0 0;font-size:13px;color:#000}.nota-pie a{color:#000}
+.desplegable{cursor:pointer}
+.extra{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--gris-claro);font-size:13.5px;line-height:1.6}
+.tarjeta.abierta .extra{display:block}
+.vacio{padding:36px 0;text-align:center}
+.mas{display:block;margin:20px auto 0}
+.caption{margin:28px 0 0;font-size:13.5px;color:#888}.caption a{color:#888}
+@media(max-width:640px){.wrap{padding:20px 16px 40px}.meta span{display:block;margin:0}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <h1>Buscador de <span class="destacado">comisiones permanentes</span> del Congreso</h1>
+  <p class="subtitulo">Comisiones permanentes legislativas y no legislativas de la XV Legislatura. Escribe una palabra del nombre o filtra por tipo</p>
+  <div class="controles" id="controles">
+    <div class="buscador">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="q" type="search" aria-label="Buscar comisión" placeholder="Buscar comisión…">
+    </div>
+    <button id="limpiar" type="button">Limpiar</button>
+  </div>
+  <div class="contador" id="contador" aria-live="polite"></div>
+  <div id="lista"></div>
+  <button class="mas" id="mas" type="button" hidden>Mostrar más</button>
+  <p class="nota-pie">Composición de las comisiones legislativas según el <a href="https://www.congreso.es/es/cem/ac03112023comis" target="_blank" rel="noopener">acuerdo de la Mesa del Congreso de 3 de noviembre de 2023</a>. Puede variar por sustituciones de diputados.</p>
+  <p class="caption">Autor: Newtral.es · Fuente: <a href="https://www.congreso.es/es/comisiones" target="_blank" rel="noopener">Congreso de los Diputados</a></p>
+</div>
+
+<script>
+/* ============ CONFIG ============
+   id:       campo corto que sale como etiqueta verde (null si no hay)
+   title:    campo del título de la tarjeta;  href: campo con la URL (enlaza id y título)
+   meta:     [{key,label}] metadatos en línea;  extra: campo de texto largo desplegable (null si no hay)
+   filters:  [{key,label}] desplegables (valores únicos, ordenados)
+   sorts:    opciones de orden; type "date" espera dd/mm/aaaa                                   */
+const CONFIG = {
+  id:null, title:"titulo", href:"url", sentence:"frase", initiatives:"urlIni",
+  meta:[{key:"tipo",label:"Tipo de comisión"}],
+  extra:null,
+  filters:[{key:"tipo",label:"Legislativas y no legislativas"}],
+  sorts:[{label:"Orden original"}],
+  pageSize:40, noun:["comisión","comisiones"]
+};
+
+/* ============ DATA ============
+   Fuente: https://www.congreso.es/es/comisiones (XV Legislatura). Sin las comisiones mixtas ni las de investigación. */
+const U=c=>"https://www.congreso.es/comisiones?p_p_id=organos&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_organos_selectedLegislatura=XV&_organos_codComision="+c;
+const L="Legislativa", N="No legislativa";
+const DATA = [
+  {titulo:"Comisión Constitucional", tipo:L, url:U(301)},
+  {titulo:"Comisión de Asuntos Exteriores", tipo:L, url:U(302)},
+  {titulo:"Comisión de Justicia", tipo:L, url:U(303)},
+  {titulo:"Comisión de Defensa", tipo:L, url:U(304)},
+  {titulo:"Comisión de Hacienda y Función Pública", tipo:L, url:U(305)},
+  {titulo:"Comisión de Presupuestos", tipo:L, url:U(307)},
+  {titulo:"Comisión de Interior", tipo:L, url:U(329)},
+  {titulo:"Comisión de Transportes y Movilidad Sostenible", tipo:L, url:U(327)},
+  {titulo:"Comisión de Educación, Formación Profesional y Deportes", tipo:L, url:U(371)},
+  {titulo:"Comisión de Trabajo, Economía Social, Inclusión, Seguridad Social y Migraciones", tipo:L, url:U(372)},
+  {titulo:"Comisión de Industria y Turismo", tipo:L, url:U(373)},
+  {titulo:"Comisión de Derechos Sociales y Consumo", tipo:L, url:U(345)},
+  {titulo:"Comisión de Agricultura, Pesca y Alimentación", tipo:L, url:U(374)},
+  {titulo:"Comisión de Política Territorial", tipo:L, url:U(330)},
+  {titulo:"Comisión de Transición Ecológica y Reto Demográfico", tipo:L, url:U(376)},
+  {titulo:"Comisión de Vivienda y Agenda Urbana", tipo:L, url:U(333)},
+  {titulo:"Comisión de Cultura", tipo:L, url:U(377)},
+  {titulo:"Comisión de Economía, Comercio y Transformación Digital", tipo:L, url:U(378)},
+  {titulo:"Comisión de Sanidad", tipo:L, url:U(379)},
+  {titulo:"Comisión de Ciencia, Innovación y Universidades", tipo:L, url:U(380)},
+  {titulo:"Comisión de Cooperación Internacional para el Desarrollo", tipo:L, url:U(326)},
+  {titulo:"Comisión de Igualdad", tipo:L, url:U(320)},
+  {titulo:"Comisión de Juventud e Infancia", tipo:L, url:U(332)},
+  {titulo:"Comisión de Reglamento", tipo:N, url:U(312)},
+  {titulo:"Comisión del Estatuto de los Diputados", tipo:N, url:U(313)},
+  {titulo:"Comisión del Estatuto", tipo:N, url:U(311)},
+  {titulo:"Comisión de Peticiones", tipo:N, url:U(314)},
+  {titulo:"Comisión de control de los créditos destinados a gastos reservados", tipo:N, url:U(151)},
+  {titulo:"Comisión Consultiva de Nombramientos", tipo:N, url:U(150)},
+  {titulo:"Comisión de seguimiento y evaluación de los acuerdos del Pacto de Toledo", tipo:N, url:U(343)},
+  {titulo:"Comisión de seguimiento y evaluación de los acuerdos del Pacto de Estado en materia de Violencia de Género", tipo:N, url:U(338)},
+  {titulo:"Comisión para las Políticas Integrales de la Discapacidad", tipo:N, url:U(346)},
+  {titulo:"Comisión para la auditoría de la calidad democrática, la lucha contra la corrupción y las reformas institucionales y legales", tipo:N, url:U(331)},
+  {titulo:"Comisión sobre Seguridad Vial", tipo:N, url:U(344)}
+];
+/* Composición de las comisiones legislativas: acuerdo de la Mesa del Congreso de 3 de noviembre de 2023 (BOCG, Serie D, núm. 33, de 8/11/2023).
+   Las no legislativas no llevan frase: su composición no está verificada con fuente oficial. */
+/* Grupos en cada comisión legislativa (misma distribución en las 23). Colores de partido; el Grupo Mixto no tiene color asignado: gris de la guía. */
+const GRUPOS=[
+  {n:"PP",v:14,c:"#1e4a90"},{n:"PSOE",v:12,c:"#f31912"},{n:"Vox",v:3,c:"#66bc29"},{n:"Sumar",v:3,c:"#e51c55"},
+  {n:"ERC",v:1,c:"#FFB232"},{n:"Junts",v:1,c:"#00c3b2"},{n:"EH Bildu",v:1,c:"#00c19f"},{n:"PNV",v:1,c:"#499e37"},{n:"Grupo Mixto",v:1,c:"#d9d9d9"}
+];
+const TOTAL=GRUPOS.reduce((s,g)=>s+g.v,0);
+/* Enlace de «Iniciativas tramitadas y en tramitación»: listado de iniciativas del órgano; el código de la comisión (c) va en la URL. */
+const URL_INICIATIVAS=c=>"https://www.congreso.es/es/iniciativas-organo?p_p_id=iniciativas&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_iniciativas_codigoOrgano="+c+"&_iniciativas_legislatura=XV&_iniciativas_codOrg="+c;
+/* Enlace de «Composición»: página de composición de la comisión en la legislatura; el código (c) va en la URL. */
+const URL_COMPOSICION=c=>"https://www.congreso.es/es/organos/composicion-en-la-legislatura?p_p_id=organos&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_organos_selectedLegislatura=XV&_organos_selectedOrganoSup=1&_organos_selectedSuborgano="+c;
+DATA.forEach(d=>{
+  const cod=new URL(d.url).searchParams.get("_organos_codComision");
+  d.urlIni=URL_INICIATIVAS(cod);
+  d.urlComp=URL_COMPOSICION(cod);
+  if(d.tipo===L)d.frase="Formada por "+TOTAL+" diputados";
+});
+
+/* ============ LÓGICA (no tocar) ============ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const fkey=d=>d?d.split("/").reverse().join(""):"";
+/* Recalculador de altura: avisa al iframe padre (y a pym si existe) de la altura real del contenido */
+let ultimaAltura=0;
+function enviarAltura(){
+  const h=Math.ceil($("wrap").getBoundingClientRect().height)+2;
+  if(h!==ultimaAltura){ultimaAltura=h;try{window.parent.postMessage({newtralAltura:h,fuente:location.href},"*")}catch(e){}}
+  if(window.pymChild)pymChild.sendHeight();
+}
+let shown=CONFIG.pageSize, filtros={};
+const ord=document.createElement("select");ord.setAttribute("aria-label","Ordenar");
+ord.innerHTML=CONFIG.sorts.map((s,i)=>`<option value="${i}">${esc(s.label)}</option>`).join("");
+ord.onchange=()=>{shown=CONFIG.pageSize;render()};
+CONFIG.filters.forEach(f=>{
+  const vals=[...new Set(DATA.map(d=>d[f.key]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"es"));
+  const s=document.createElement("select");s.setAttribute("aria-label",f.label);
+  s.innerHTML=`<option value="">${esc(f.label)}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join("");
+  s.onchange=()=>{filtros[f.key]=s.value;shown=CONFIG.pageSize;render()};
+  $("controles").insertBefore(s,$("limpiar"));
+});
+if(CONFIG.sorts.length>1)$("controles").insertBefore(ord,$("limpiar"));
+
+const abiertas=new Set();
+const GMAX=Math.max(...GRUPOS.map(g=>g.v));
+const grafico=(abierto,url)=>`<div class="grafico"${abierto?"":" hidden"}><h3>Diputados por grupo parlamentario</h3>`
+  +GRUPOS.map(g=>`<div class="barra"><span>${esc(g.n)}</span><span class="pista"><i style="width:${(g.v/GMAX*100).toFixed(1)}%;background:${esc(g.c)}"></i></span><b>${g.v}</b></div>`).join("")+(url?`<p class="ver"><a href="${esc(url)}" target="_blank" rel="noopener">Composición de la comisión en la web del Congreso</a></p>`:"")+`</div>`;
+
+function render(){
+  const t=norm($("q").value).split(/\s+/).filter(Boolean);
+  /* la URL no entra en el índice de búsqueda */
+  let r=DATA.filter(d=>Object.entries(filtros).every(([k,v])=>!v||d[k]===v)&&t.every(w=>norm(Object.entries(d).filter(([k])=>![CONFIG.href,CONFIG.sentence,CONFIG.initiatives,"urlComp"].includes(k)).map(([,v])=>v).join(" ")).includes(w)));
+  const s=CONFIG.sorts[+ord.value];
+  if(s&&s.key){const m=s.dir==="asc"?1:-1;r=[...r].sort((a,b)=>{const x=s.type==="date"?fkey(a[s.key]):a[s.key],y=s.type==="date"?fkey(b[s.key]):b[s.key];return (x<y?-1:x>y?1:0)*m})}
+  const [n1,nN]=CONFIG.noun;
+  $("contador").textContent=`${r.length.toLocaleString("es-ES")} de ${DATA.length.toLocaleString("es-ES")} ${DATA.length===1?n1:nN}`;
+  $("lista").innerHTML=r.length?r.slice(0,shown).map(d=>{
+    const u=d[CONFIG.href]?esc(d[CONFIG.href]):"";
+    const a=(txt,cls)=>u?`<a ${cls?`class="${cls}" `:""}href="${u}" target="_blank" rel="noopener">${txt}</a>`:txt;
+    return `<article class="tarjeta${CONFIG.extra&&d[CONFIG.extra]?" desplegable":""}">`
+      +(CONFIG.id&&d[CONFIG.id]?(u?a(esc(d[CONFIG.id]),"id"):`<span class="id">${esc(d[CONFIG.id])}</span>`):"")
+      +`<h2>${a(esc(d[CONFIG.title]))}</h2>`
+      +`<div class="meta">${CONFIG.meta.filter(m=>d[m.key]).map(m=>`<span><b>${esc(m.label)}:</b> ${esc(d[m.key])}</span>`).join("")}</div>`
+      +(CONFIG.sentence&&d[CONFIG.sentence]?`<div class="frase"><button type="button" class="frase-btn" data-t="${esc(d[CONFIG.title])}" aria-expanded="${abiertas.has(d[CONFIG.title])}">${esc(d[CONFIG.sentence])}</button>${grafico(abiertas.has(d[CONFIG.title]),d.urlComp)}</div>`:"")
+      +(CONFIG.initiatives&&d[CONFIG.initiatives]?`<p class="ini"><a href="${esc(d[CONFIG.initiatives])}" target="_blank" rel="noopener">Iniciativas tramitadas y en tramitación</a></p>`:"")
+      +(CONFIG.extra&&d[CONFIG.extra]?`<div class="extra">${esc(d[CONFIG.extra])}</div>`:"")+`</article>`}).join("")
+    :'<div class="vacio">No hay resultados.</div>';
+  $("mas").hidden=r.length<=shown;
+  enviarAltura();
+}
+$("lista").onclick=e=>{
+  const b=e.target.closest(".frase-btn");
+  if(b){const t=b.dataset.t,g=b.parentNode.querySelector(".grafico");
+    if(abiertas.has(t))abiertas.delete(t);else abiertas.add(t);
+    const on=abiertas.has(t);b.setAttribute("aria-expanded",on);if(g)g.hidden=!on;enviarAltura();return}
+  if(e.target.closest("a"))return;
+  const c=e.target.closest(".tarjeta.desplegable");if(c){c.classList.toggle("abierta");enviarAltura()}
+};
+$("q").oninput=()=>{shown=CONFIG.pageSize;render()};
+$("mas").onclick=()=>{shown+=CONFIG.pageSize;render()};
+$("limpiar").onclick=()=>{$("q").value="";filtros={};document.querySelectorAll(".controles select").forEach(s=>s.value="");shown=CONFIG.pageSize;render()};
+render();
+/* Reajuste de altura al cargar, al cambiar el ancho de pantalla y al cambiar el contenido */
+window.addEventListener("load",enviarAltura);
+window.addEventListener("resize",enviarAltura);
+if(window.ResizeObserver)new ResizeObserver(enviarAltura).observe($("wrap"));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(enviarAltura);
+</script>
+</body>
+</html>
