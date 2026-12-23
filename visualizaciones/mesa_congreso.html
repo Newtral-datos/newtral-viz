@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Mesa del Congreso de la XVI legislatura</title>
+<style>
+:root{
+  --verde:#01f3b3;--verde-oscuro:#01bc8b;
+  --gris:#494949;--gris-medio:#aaa;--gris-claro:#eee;
+  --fuente:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --retrato:72px;          /* se recalcula por breakpoint */
+  --pad:14px;
+}
+*{box-sizing:border-box;font-family:var(--fuente)}
+body{margin:0;background:#fff;color:var(--gris);-webkit-text-size-adjust:100%}
+img{max-width:100%}
+
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 36px}
+
+/* ---------- escalón de jerarquía ---------- */
+.nivel{margin:0 0 22px}
+.nivel-tit{
+  display:flex;align-items:center;gap:10px;margin:0 0 12px;
+  font-size:clamp(11px,3vw,12.5px);font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:#8a8a8a;
+}
+.nivel-tit::after{content:"";flex:1;height:1px;background:var(--gris-claro)}
+
+.fila{display:grid;gap:10px;grid-template-columns:1fr}   /* móvil: una columna */
+
+/* ---------- tarjeta: rejilla de 2 columnas (retrato | texto) ---------- */
+.card{
+  display:grid;
+  grid-template-columns:var(--retrato) minmax(0,1fr);
+  grid-template-areas:"foto texto" "sueldo sueldo";
+  align-items:center;
+  gap:0 14px;
+  border:1px solid var(--gris-claro);
+  border-left:5px solid var(--c,#d8d8d8);
+  border-radius:5px;padding:var(--pad);background:#fff;
+}
+.retrato{
+  grid-area:foto;
+  width:var(--retrato);height:var(--retrato);
+  border-radius:50%;object-fit:cover;object-position:center top;
+  background:var(--gris-claro);border:3px solid var(--c,#d8d8d8);display:block;
+}
+.texto{grid-area:texto;min-width:0}
+.cargo{
+  margin:0 0 4px;font-size:clamp(10.5px,2.9vw,11.5px);font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--verde-oscuro);
+}
+.nombre{
+  margin:0 0 8px;font-size:clamp(15px,4.2vw,16px);font-weight:700;
+  line-height:1.25;color:#000;text-wrap:balance;
+}
+.pie{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:4px;
+  font-size:11.5px;font-weight:700;white-space:nowrap;
+  background:var(--c,#d8d8d8);color:var(--t,#000);
+}
+.desde{font-size:11.5px;color:#999}
+
+/* hueco del sueldo: siempre a todo el ancho de la tarjeta */
+.sueldo{
+  grid-area:sueldo;
+  margin:12px calc(var(--pad) * -1) calc(var(--pad) * -1);
+  padding:10px var(--pad);
+  border-top:1px dashed var(--gris-medio);
+  font-size:13px;color:#000;background:#fbfbfb;border-radius:0 0 4px 4px;
+}
+.sueldo b{font-size:clamp(15px,4vw,17px);white-space:nowrap;letter-spacing:-.01em}
+.sueldo .periodo{color:#777}
+.sueldo .mes{display:block;margin-top:2px;font-size:12px;color:#777}
+.sueldo .nota{display:block;margin-top:3px;font-size:11.5px;color:#999;line-height:1.4}
+.sueldo .pendiente{color:var(--gris-medio);font-style:italic}
+/* la cifra de la presidencia, un punto más grande */
+.card.destacada .sueldo b{font-size:clamp(17px,4.6vw,20px)}
+
+.caption{margin:26px 0 0;font-size:12.5px;color:#888;line-height:1.6}
+.caption a{color:#888}
+
+/* ===================== BREAKPOINTS ===================== */
+
+/* Móvil grande: dos columnas en vicepresidencias y secretarías */
+@media (min-width:430px){
+  :root{--retrato:76px}
+  .wrap{padding:20px 20px 40px}
+  .n2,.n3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Tableta en vertical: la tarjeta pasa a vertical, con el retrato arriba */
+@media (min-width:700px){
+  :root{--retrato:84px;--pad:16px}
+  .wrap{padding:24px 24px 56px}
+  .nivel{margin-bottom:28px}
+  .fila{gap:14px}
+  .n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .n3{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  .card{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"foto" "texto" "sueldo";
+    align-items:stretch;
+    border-left:1px solid var(--gris-claro);
+    border-top:5px solid var(--c,#d8d8d8);
+  }
+  .retrato{margin-bottom:12px}
+  .texto{display:flex;flex-direction:column;flex:1}
+  .pie{margin-top:auto}
+  .nombre{margin-bottom:10px}
+
+  /* la presidencia manda: más grande y sola a la izquierda */
+  .n1{max-width:340px}
+  .card.destacada{box-shadow:0 1px 0 var(--gris-claro),0 10px 24px -14px rgba(0,0,0,.4)}
+  .card.destacada .retrato{width:108px;height:108px}
+  .card.destacada .nombre{font-size:20px}
+}
+
+/* Escritorio: vicepresidencias de 4 en fila, secretarías de 4 */
+@media (min-width:980px){
+  .n2,.n3{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Pantallas muy estrechas: aprieta sin romper */
+@media (max-width:359px){
+  :root{--retrato:60px;--pad:12px}
+  .card{gap:0 10px}
+  .desde{display:none}
+}
+
+/* Respeta a quien pide menos movimiento y a quien amplía la letra */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Impresión: sin sombras ni fondos */
+@media print{
+  .card{box-shadow:none!important;break-inside:avoid}
+  .sueldo{background:none}
+  .caption{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="mesa"></div>
+
+  <p class="caption">
+    Autor: Newtral.es · Fotografías: Transparentia ·
+    Composición de la Mesa según el <a href="https://www.congreso.es" target="_blank" rel="noopener">Congreso de los Diputados</a>.
+  </p>
+</div>
+
+<script>
+/* Colores de partido, mismos que el resto de piezas */
+const COL={"PP":"#1e4a90","Partido Popular":"#1e4a90","PSOE":"#f31912","VOX":"#66bc29","Vox":"#66bc29","ERC":"#FFB232"};
+
+/* Cargo|Nombre|Partido|Desde|URL de la foto */
+const RAW=`Presidenta|Cayetana Álvarez de Toledo Peralta-Ramos|Partido Popular|23/12/2026|https://parlamentia-svc.s3.eu-west-1.amazonaws.com/images/politicians/cayetana-alvarez-de-toledo-peralta-ramos.jpeg
+Vicepresidenta Primera|María José Rodríguez de Millán Parro|VOX|23/12/2026|https://parlamentia-svc.s3.eu-west-1.amazonaws.com/images/politicians/maria-jose-rodriguez-de-millan-parro.jpeg
+Vicepresidenta Segunda|Francina Armengol Socias|PSOE|23/12/2026|https://parlamentia-svc.s3.eu-west-1.amazonaws.com/images/politicians/francina-armengol-i-socias.jpeg
+Vicepresidente Tercero|Rafael Simancas Simancas|PSOE|23/12/2026|https://s3transparentia.dev.newtral.es/politicians/rafael-simancas-simancas-a34136fb8ea5e073eeabeba81300be48.jpg
+Vicepresidente Cuarto|Jaime Eduardo de Olano Vela|Partido Popular|23/12/2026|https://s3transparentia.dev.newtral.es/politicians/jaime-eduardo-de-olano-vela.jpg
+Secretaria Primera|María Carmen Navarro Lacoba|Partido Popular|23/12/2026|https://s3transparentia.dev.newtral.es/politicians/carmen-navarro-lacoba.jpg
+Secretario Segundo|José Zaragoza Alonso|PSOE|23/12/2026|https://parlamentia-svc.s3.eu-west-1.amazonaws.com/images/politicians/jose-zaragoza-alonso.jpeg
+Secretaria Tercera|Inés Granollers Cunillera|ERC|23/12/2026|https://s3transparentia.dev.newtral.es/politicians/ines-granollers-cunillera.jpg
+Secretario Cuarto|Juan José Aizcorbe Torra|VOX|23/12/2026|https://parlamentia-svc.s3.eu-west-1.amazonaws.com/images/politicians/juan-jose-aizcorbe-torra.jpeg`;
+
+/* ===== SUELDOS: rellena aquí a mano =====
+   Clave = nombre exacto tal cual aparece arriba.
+   `anual` es obligatorio; `mes` es opcional y, si falta, se calcula a 14 pagas.
+   Quien no esté en esta lista sale como «pendiente». */
+const SUELDOS={
+  "Cayetana Álvarez de Toledo Peralta-Ramos": {anual:215085.08, mes:15363.22},
+  "María Carmen Navarro Lacoba":              {anual:118368.18, mes:8454.87},
+  "José Zaragoza Alonso":                     {anual:118368.18, mes:8454.87},
+  "Inés Granollers i Cunillera":              {anual:118368.18, mes:8454.87},
+  "Juan José Aizcorbe Torra":                 {anual:118368.18, mes:8454.87},
+  /* En el censo es «Francesca Lluch Armengol Socias»; aquí se la nombra por su
+     nombre de uso, y ninguna regla puede unir «Francina» con «Francesca Lluch». */
+  "Francina Armengol Socias":                 {anual:126545.44, mes:9038.96},
+  "Jaime de Olano Vela":                      {anual:126545.44, mes:9038.96},
+  "María José Rodríguez de Millán Parro":     {anual:110718.86, mes:7908.49},
+  "Rafael Simancas Simancas":                 {anual:110718.86, mes:7908.49},
+};
+const PAGAS=14;
+
+const DATA=RAW.split("\n").map(l=>{
+  const [cargo,nombre,partido,desde,foto]=l.split("|");
+  return{cargo,nombre,partido,desde,foto};
+});
+
+const NIVELES=[
+  {titulo:"Presidencia",      clase:"n1", test:d=>d.cargo.startsWith("Presid"),   destacada:true},
+  {titulo:"Vicepresidencias", clase:"n2", test:d=>d.cargo.startsWith("Vicepres")},
+  {titulo:"Secretarías",      clase:"n3", test:d=>d.cargo.startsWith("Secretari")},
+];
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const txt=h=>(lum(h)+.05)/.05>1.05/(lum(h)+.05)?"#000":"#fff";
+const eur=n=>n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+
+/* Las claves de SUELDOS se escriben a mano y rara vez coinciden letra a letra
+   con el nombre de los datos, así que la búsqueda es tolerante en dos pasos:
+     1. mismos tokens, ignorando tildes, mayúsculas y partículas (i, de, del…)
+        -> «Granollers Cunillera» = «Granollers i Cunillera»
+     2. un nombre contenido en el otro, con un único candidato posible
+        -> «Jaime de Olano Vela» = «Jaime Eduardo de Olano Vela»
+   Lo que no case por ninguna de las dos se avisa por consola, para que una
+   errata no deje la tarjeta en «pendiente» sin que nadie se entere. */
+const tokens=s=>new Set(s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()
+  .replace(/[^a-z ]/g," ").split(/\s+/)
+  .filter(t=>t&&!["i","y","de","del","la","las","los","el"].includes(t)));
+const subconjunto=(a,b)=>[...a].every(t=>b.has(t));
+
+function buscaSueldo(nombre){
+  const t=tokens(nombre);
+  const entradas=Object.entries(SUELDOS).map(([k,v])=>[tokens(k),v]);
+  const exacta=entradas.find(([k])=>k.size===t.size&&subconjunto(k,t));
+  if(exacta) return exacta[1];
+  const parciales=entradas.filter(([k])=>
+    (subconjunto(k,t)||subconjunto(t,k)) && [...k].filter(x=>t.has(x)).length>=2);
+  return parciales.length===1?parciales[0][1]:null;   /* ambiguo -> no se adivina */
+}
+
+/* Si una clave de SUELDOS no casa con nadie, es una errata: avísalo. */
+for(const k of Object.keys(SUELDOS)){
+  if(!DATA.some(d=>buscaSueldo(d.nombre)===SUELDOS[k]&&true)
+     && !DATA.some(d=>{const t=tokens(d.nombre),kk=tokens(k);
+                       return subconjunto(kk,t)||subconjunto(t,kk)}))
+    console.warn(`SUELDOS: "${k}" no corresponde a ningún miembro de la Mesa`);
+}
+
+function sueldo(d){
+  const s=buscaSueldo(d.nombre);
+  if(!s||s.anual==null) return `<div class="sueldo"><span class="pendiente">Retribución pendiente</span></div>`;
+  const mes=s.mes!=null?s.mes:s.anual/PAGAS;
+  return `<div class="sueldo">
+      <b>${eur(s.anual)}</b> <span class="periodo">al año</span>
+      <span class="mes">${eur(mes)} al mes</span>
+      ${s.nota?`<span class="nota">${esc(s.nota)}</span>`:""}
+    </div>`;
+}
+
+function tarjeta(d,destacada){
+  const c=COL[d.partido]||"#d8d8d8";
+  return `<article class="card${destacada?" destacada":""}" style="--c:${c};--t:${txt(c)}">
+      <img class="retrato" src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy"
+           onerror="this.style.visibility='hidden'">
+      <div class="texto">
+        <p class="cargo">${esc(d.cargo)}</p>
+        <h3 class="nombre">${esc(d.nombre)}</h3>
+        <div class="pie">
+          <span class="badge">${esc(d.partido)}</span>
+          <span class="desde">desde el ${esc(d.desde)}</span>
+        </div>
+      </div>
+      ${sueldo(d)}
+    </article>`;
+}
+
+document.getElementById("mesa").innerHTML=NIVELES.map(n=>{
+  const miembros=DATA.filter(n.test);
+  if(!miembros.length) return "";
+  return `<section class="nivel">
+      <h2 class="nivel-tit">${esc(n.titulo)}</h2>
+      <div class="fila ${n.clase}">${miembros.map(d=>tarjeta(d,n.destacada)).join("")}</div>
+    </section>`;
+}).join("");
+
+/* Altura dinámica para el contenedor (pym y postMessage genérico) */
+function sendH(){
+  if(window.pymChild)pymChild.sendHeight();
+  if(window.parent!==window)window.parent.postMessage(
+    {tipo:"newtral-altura",altura:Math.ceil(document.documentElement.scrollHeight)},"*");
+}
+window.addEventListener("load",sendH);
+window.addEventListener("resize",sendH);
+window.addEventListener("orientationchange",sendH);
+if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
+/* las fotos llegan tarde y cambian la altura */
+document.querySelectorAll(".retrato").forEach(i=>i.addEventListener("load",sendH));
+sendH();
+</script>
+</body>
+</html>
