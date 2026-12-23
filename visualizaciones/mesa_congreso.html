@@ -137,6 +137,28 @@ img{max-width:100%}
   .desde{display:none}
 }
 
+/* Ultraestrecho (columnas laterales, iframes espachurrados, 320px con zoom).
+   Por debajo de ~320px la tarjeta horizontal deja de tener sentido: el
+   retrato se come el ancho y al texto le quedan 30-40px, con los nombres
+   partidos letra a letra. Aquí se apila: el texto recupera el ancho entero. */
+@media (max-width:319px){
+  :root{--retrato:56px;--pad:10px}
+  .wrap{padding:12px 10px 24px}
+  .cabecera{flex-direction:column;align-items:flex-start;gap:0;margin-bottom:10px}
+  .retrato{margin-bottom:8px}
+  .nombre{font-size:14px;margin-bottom:6px}
+  .cargo{font-size:10px;letter-spacing:.04em}
+  .sueldo{font-size:12px}
+  .sueldo b,
+  .card.destacada .sueldo b{font-size:13.5px}   /* para que la cifra quepa */
+  .sueldo .mes{font-size:11px}
+  .nivel{margin-bottom:16px}
+  .fila{gap:8px}
+  /* «VICEPRESIDENCIAS» es una sola palabra: sin aflojar el espaciado no cabe */
+  .nivel-tit{font-size:10px;letter-spacing:.02em;overflow-wrap:anywhere}
+  .caption{font-size:11.5px}
+}
+
 /* Respeta a quien pide menos movimiento y a quien amplía la letra */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
