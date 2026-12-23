@@ -29,49 +29,58 @@ img{max-width:100%}
 
 .fila{display:grid;gap:10px;grid-template-columns:1fr}   /* móvil: una columna */
 
-/* ---------- tarjeta: rejilla de 2 columnas (retrato | texto) ---------- */
+/* ---------- tarjeta ----------
+   Columna flexible en todos los tamaños: lo que cambia por breakpoint es la
+   dirección de .cabecera. Así el bloque del sueldo puede ir siempre pegado
+   abajo con margin-top:auto y queda a la misma altura en todas las tarjetas
+   de una fila, aunque los nombres ocupen distinto número de líneas. */
 .card{
-  display:grid;
-  grid-template-columns:var(--retrato) minmax(0,1fr);
-  grid-template-areas:"foto texto" "sueldo sueldo";
-  align-items:center;
-  gap:0 14px;
+  display:flex;flex-direction:column;
+  min-width:0;                     /* sin esto el contenido desborda la rejilla */
   border:1px solid var(--gris-claro);
   border-left:5px solid var(--c,#d8d8d8);
   border-radius:5px;padding:var(--pad);background:#fff;
 }
+.cabecera{
+  display:flex;align-items:center;gap:14px;
+  min-width:0;                     /* idem, para que el texto pueda encogerse */
+  margin-bottom:12px;              /* el hueco vive aquí: .sueldo usa margin-top:auto */
+}
 .retrato{
-  grid-area:foto;
+  flex:0 0 auto;
   width:var(--retrato);height:var(--retrato);
   border-radius:50%;object-fit:cover;object-position:center top;
   background:var(--gris-claro);border:3px solid var(--c,#d8d8d8);display:block;
 }
-.texto{grid-area:texto;min-width:0}
+.texto{min-width:0;overflow-wrap:break-word}  /* parte sólo si una palabra no cabe */
 .cargo{
   margin:0 0 4px;font-size:clamp(10.5px,2.9vw,11.5px);font-weight:700;
-  letter-spacing:.07em;text-transform:uppercase;color:var(--verde-oscuro);
+  letter-spacing:.06em;text-transform:uppercase;color:var(--verde-oscuro);
+  line-height:1.3;
 }
 .nombre{
-  margin:0 0 8px;font-size:clamp(15px,4.2vw,16px);font-weight:700;
-  line-height:1.25;color:#000;text-wrap:balance;
+  margin:0 0 8px;font-size:clamp(14.5px,4vw,16px);font-weight:700;
+  line-height:1.25;color:#000;
 }
-.pie{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pie{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-width:0}
 .badge{
-  display:inline-block;padding:3px 9px;border-radius:4px;
-  font-size:11.5px;font-weight:700;white-space:nowrap;
+  display:inline-block;max-width:100%;padding:3px 9px;border-radius:4px;
+  font-size:11.5px;font-weight:700;line-height:1.4;
   background:var(--c,#d8d8d8);color:var(--t,#000);
 }
 .desde{font-size:11.5px;color:#999}
 
-/* hueco del sueldo: siempre a todo el ancho de la tarjeta */
+/* hueco del sueldo: siempre a todo el ancho y pegado al fondo de la tarjeta */
 .sueldo{
-  grid-area:sueldo;
-  margin:12px calc(var(--pad) * -1) calc(var(--pad) * -1);
+  /* auto arriba: empuja el bloque al fondo, así queda a la misma altura en
+     todas las tarjetas de una fila. Negativo a los lados y abajo para que
+     llegue a los bordes de la tarjeta. */
+  margin:auto calc(var(--pad) * -1) calc(var(--pad) * -1);
   padding:10px var(--pad);
   border-top:1px dashed var(--gris-medio);
   font-size:13px;color:#000;background:#fbfbfb;border-radius:0 0 4px 4px;
 }
-.sueldo b{font-size:clamp(15px,4vw,17px);white-space:nowrap;letter-spacing:-.01em}
+.sueldo b{font-size:clamp(15px,4vw,17px);letter-spacing:-.01em}
 .sueldo .periodo{color:#777}
 .sueldo .mes{display:block;margin-top:2px;font-size:12px;color:#777}
 .sueldo .nota{display:block;margin-top:3px;font-size:11.5px;color:#999;line-height:1.4}
@@ -100,16 +109,13 @@ img{max-width:100%}
   .n2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .n3{grid-template-columns:repeat(2,minmax(0,1fr))}
 
+  /* el retrato pasa arriba y la barra de color, al borde superior */
   .card{
-    grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"foto" "texto" "sueldo";
-    align-items:stretch;
     border-left:1px solid var(--gris-claro);
     border-top:5px solid var(--c,#d8d8d8);
   }
+  .cabecera{flex-direction:column;align-items:flex-start;gap:0}
   .retrato{margin-bottom:12px}
-  .texto{display:flex;flex-direction:column;flex:1}
-  .pie{margin-top:auto}
   .nombre{margin-bottom:10px}
 
   /* la presidencia manda: más grande y sola a la izquierda */
@@ -127,7 +133,7 @@ img{max-width:100%}
 /* Pantallas muy estrechas: aprieta sin romper */
 @media (max-width:359px){
   :root{--retrato:60px;--pad:12px}
-  .card{gap:0 10px}
+  .cabecera{gap:10px}
   .desde{display:none}
 }
 
@@ -200,7 +206,17 @@ const NIVELES=[
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const txt=h=>(lum(h)+.05)/.05>1.05/(lum(h)+.05)?"#000":"#fff";
-const eur=n=>n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+/* es-ES no agrupa los millares de cuatro cifras: da «8454,87» en vez de
+   «8.454,87». Aquí sí se quiere el punto, así que se añade a mano en vez de
+   confiar en useGrouping:"always", que no está en navegadores antiguos. */
+function eur(n){
+  const s=n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const [ent,dec]=s.split(",");
+  const agrupado=ent.includes(".")
+    ? ent
+    : ent.replace(/^(-?)(\d)(\d{3})$/,"$1$2.$3");
+  return `${agrupado},${dec} €`;
+}
 
 /* Las claves de SUELDOS se escriben a mano y rara vez coinciden letra a letra
    con el nombre de los datos, así que la búsqueda es tolerante en dos pasos:
@@ -247,14 +263,16 @@ function sueldo(d){
 function tarjeta(d,destacada){
   const c=COL[d.partido]||"#d8d8d8";
   return `<article class="card${destacada?" destacada":""}" style="--c:${c};--t:${txt(c)}">
-      <img class="retrato" src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy"
-           onerror="this.style.visibility='hidden'">
-      <div class="texto">
-        <p class="cargo">${esc(d.cargo)}</p>
-        <h3 class="nombre">${esc(d.nombre)}</h3>
-        <div class="pie">
-          <span class="badge">${esc(d.partido)}</span>
-          <span class="desde">desde el ${esc(d.desde)}</span>
+      <div class="cabecera">
+        <img class="retrato" src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy"
+             onerror="this.style.visibility='hidden'">
+        <div class="texto">
+          <p class="cargo">${esc(d.cargo)}</p>
+          <h3 class="nombre">${esc(d.nombre)}</h3>
+          <div class="pie">
+            <span class="badge">${esc(d.partido)}</span>
+            <span class="desde">desde el ${esc(d.desde)}</span>
+          </div>
         </div>
       </div>
       ${sueldo(d)}
@@ -270,19 +288,56 @@ document.getElementById("mesa").innerHTML=NIVELES.map(n=>{
     </section>`;
 }).join("");
 
-/* Altura dinámica para el contenedor (pym y postMessage genérico) */
-function sendH(){
-  if(window.pymChild)pymChild.sendHeight();
-  if(window.parent!==window)window.parent.postMessage(
-    {tipo:"newtral-altura",altura:Math.ceil(document.documentElement.scrollHeight)},"*");
+/* ===================== ALTURA DINÁMICA =====================
+   La página mide su propio alto y se lo manda al contenedor, que ajusta el
+   iframe. Ver el snippet de incrustación en incrustar-mesa.html.
+
+   Dos cuidados importantes:
+   · Se envía sólo cuando el valor CAMBIA. El ResizeObserver se dispara cuando
+     el padre redimensiona el iframe, lo que vuelve a cambiar el alto: sin este
+     filtro se entra en un bucle de mensajes.
+   · Se mide `documentElement.scrollHeight`, que incluye el padding inferior
+     del contenedor. Funciona porque nada en la hoja usa alturas en %. */
+const ID="mesa-congreso";
+let ultimaAltura=0;
+
+function medirAltura(){
+  return Math.ceil(document.documentElement.scrollHeight);
 }
-window.addEventListener("load",sendH);
-window.addEventListener("resize",sendH);
-window.addEventListener("orientationchange",sendH);
-if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
-/* las fotos llegan tarde y cambian la altura */
-document.querySelectorAll(".retrato").forEach(i=>i.addEventListener("load",sendH));
-sendH();
+
+function enviarAltura(forzar){
+  const altura=medirAltura();
+  if(!forzar && altura===ultimaAltura) return;
+  ultimaAltura=altura;
+  if(window.pymChild) pymChild.sendHeight();
+  if(window.parent!==window){
+    /* Dos formatos: el propio y el de iframe-resizer / Datawrapper, para que
+       funcione con el contenedor que ya tenga montado la web. */
+    window.parent.postMessage({tipo:"newtral-altura",id:ID,altura},"*");
+    window.parent.postMessage({"newtral-altura":{[ID]:altura}},"*");
+  }
+}
+
+window.addEventListener("load",()=>enviarAltura(true));
+window.addEventListener("resize",()=>enviarAltura());
+window.addEventListener("orientationchange",()=>setTimeout(()=>enviarAltura(true),250));
+if(window.ResizeObserver) new ResizeObserver(()=>enviarAltura()).observe(document.documentElement);
+
+/* Las fotos llegan tarde y cambian el alto al entrar. */
+document.querySelectorAll(".retrato").forEach(img=>{
+  img.addEventListener("load",()=>enviarAltura());
+  img.addEventListener("error",()=>enviarAltura());
+});
+
+/* Si el contenedor pregunta, se le responde: cubre el caso de que el padre
+   monte su listener después de que la página ya haya enviado su altura. */
+window.addEventListener("message",e=>{
+  if(e.data==="dame-altura"||e.data?.tipo==="dame-altura") enviarAltura(true);
+});
+
+/* Las fuentes del sistema pueden recolocar el texto después del load. */
+if(document.fonts?.ready) document.fonts.ready.then(()=>enviarAltura(true));
+enviarAltura(true);
 </script>
 </body>
 </html>
