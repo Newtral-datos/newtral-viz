@@ -68,7 +68,6 @@ img{max-width:100%}
   font-size:11.5px;font-weight:700;line-height:1.4;
   background:var(--c,#d8d8d8);color:var(--t,#000);
 }
-.desde{font-size:11.5px;color:#999}
 
 /* hueco del sueldo: siempre a todo el ancho y pegado al fondo de la tarjeta */
 .sueldo{
@@ -79,9 +78,15 @@ img{max-width:100%}
   padding:10px var(--pad);
   border-top:1px dashed var(--gris-medio);
   font-size:13px;color:#000;background:#fbfbfb;border-radius:0 0 4px 4px;
+  /* importes a la izquierda, marca abajo a la derecha */
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+}
+.importes{min-width:0}
+.marca{
+  flex:0 0 auto;width:26px;height:15px;object-fit:contain;
+  opacity:.85;align-self:flex-end;
 }
 .sueldo b{font-size:clamp(15px,4vw,17px);letter-spacing:-.01em}
-.sueldo .periodo{color:#777}
 .sueldo .mes{display:block;margin-top:2px;font-size:12px;color:#777}
 .sueldo .nota{display:block;margin-top:3px;font-size:11.5px;color:#999;line-height:1.4}
 .sueldo .pendiente{color:var(--gris-medio);font-style:italic}
@@ -134,7 +139,6 @@ img{max-width:100%}
 @media (max-width:359px){
   :root{--retrato:60px;--pad:12px}
   .cabecera{gap:10px}
-  .desde{display:none}
 }
 
 /* Ultraestrecho (columnas laterales, iframes espachurrados, 320px con zoom).
@@ -152,6 +156,7 @@ img{max-width:100%}
   .sueldo b,
   .card.destacada .sueldo b{font-size:13.5px}   /* para que la cifra quepa */
   .sueldo .mes{font-size:11px}
+  .marca{width:20px;height:12px}
   .nivel{margin-bottom:16px}
   .fila{gap:8px}
   /* «VICEPRESIDENCIAS» es una sola palabra: sin aflojar el espaciado no cabe */
@@ -175,12 +180,16 @@ img{max-width:100%}
   <div id="mesa"></div>
 
   <p class="caption">
-    Autor: Newtral.es · Fotografías: Transparentia ·
-    Composición de la Mesa según el <a href="https://www.congreso.es" target="_blank" rel="noopener">Congreso de los Diputados</a>.
+    Autor: Newtral.es · Fuente: Régimen económico del
+    <a href="https://www.congreso.es" target="_blank" rel="noopener">Congreso de los Diputados</a>.
   </p>
 </div>
 
 <script>
+/* Marca de Newtral, recortada y en data URI para que la página siga siendo un
+   único archivo autocontenido (6 KB, frente a los 136 KB del PNG original). */
+const LOGO="data:image/png;base64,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";
+
 /* Colores de partido, mismos que el resto de piezas */
 const COL={"PP":"#1e4a90","Partido Popular":"#1e4a90","PSOE":"#f31912","VOX":"#66bc29","Vox":"#66bc29","ERC":"#FFB232"};
 
@@ -273,12 +282,16 @@ for(const k of Object.keys(SUELDOS)){
 
 function sueldo(d){
   const s=buscaSueldo(d.nombre);
-  if(!s||s.anual==null) return `<div class="sueldo"><span class="pendiente">Retribución pendiente</span></div>`;
+  const marca=`<img class="marca" src="${LOGO}" alt="Newtral" width="26" height="15" decoding="async">`;
+  if(!s||s.anual==null)
+    return `<div class="sueldo"><span class="pendiente">Retribución pendiente</span>${marca}</div>`;
   const mes=s.mes!=null?s.mes:s.anual/PAGAS;
   return `<div class="sueldo">
-      <b>${eur(s.anual)}</b> <span class="periodo">al año</span>
-      <span class="mes">${eur(mes)} al mes</span>
-      ${s.nota?`<span class="nota">${esc(s.nota)}</span>`:""}
+      <div class="importes">
+        <b>${eur(s.anual)}</b>
+        <span class="mes">${eur(mes)} al mes</span>
+        ${s.nota?`<span class="nota">${esc(s.nota)}</span>`:""}
+      </div>${marca}
     </div>`;
 }
 
@@ -286,14 +299,14 @@ function tarjeta(d,destacada){
   const c=COL[d.partido]||"#d8d8d8";
   return `<article class="card${destacada?" destacada":""}" style="--c:${c};--t:${txt(c)}">
       <div class="cabecera">
-        <img class="retrato" src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy"
+        <img class="retrato" src="${esc(d.foto)}" alt="${esc(d.nombre)}"
+             width="108" height="108" decoding="async" fetchpriority="high"
              onerror="this.style.visibility='hidden'">
         <div class="texto">
           <p class="cargo">${esc(d.cargo)}</p>
           <h3 class="nombre">${esc(d.nombre)}</h3>
           <div class="pie">
             <span class="badge">${esc(d.partido)}</span>
-            <span class="desde">desde el ${esc(d.desde)}</span>
           </div>
         </div>
       </div>
@@ -318,13 +331,20 @@ document.getElementById("mesa").innerHTML=NIVELES.map(n=>{
    · Se envía sólo cuando el valor CAMBIA. El ResizeObserver se dispara cuando
      el padre redimensiona el iframe, lo que vuelve a cambiar el alto: sin este
      filtro se entra en un bucle de mensajes.
-   · Se mide `documentElement.scrollHeight`, que incluye el padding inferior
-     del contenedor. Funciona porque nada en la hoja usa alturas en %. */
+   · Se mide EL CONTENIDO (.wrap), no el documento. `documentElement.scrollHeight`
+     nunca devuelve menos que el alto del propio iframe, así que en cuanto el
+     padre lo agranda el hijo mide ese alto agrandado y lo vuelve a reportar:
+     la altura crece pero no puede encoger y queda un hueco blanco al final.
+     El rectángulo de .wrap sí refleja el contenido real. */
 const ID="mesa-congreso";
 let ultimaAltura=0;
 
 function medirAltura(){
-  return Math.ceil(document.documentElement.scrollHeight);
+  const wrap=document.querySelector(".wrap");
+  if(!wrap) return Math.ceil(document.documentElement.scrollHeight);
+  const r=wrap.getBoundingClientRect();
+  /* top+scrollY por si algún día .wrap deja de estar pegado arriba */
+  return Math.ceil(r.height + r.top + window.scrollY);
 }
 
 function enviarAltura(forzar){
@@ -341,9 +361,19 @@ function enviarAltura(forzar){
 }
 
 window.addEventListener("load",()=>enviarAltura(true));
-window.addEventListener("resize",()=>enviarAltura());
+/* `resize` en el hijo salta también cuando el PADRE cambia el alto del iframe.
+   Aquí se fuerza el envío aunque el valor no haya cambiado: si el padre lo ha
+   dejado más alto que el contenido, ésta es la única oportunidad de
+   corregirlo. No hay bucle: al reenviar el mismo valor el padre ya no cambia
+   nada y deja de dispararse. */
+window.addEventListener("resize",()=>enviarAltura(true));
 window.addEventListener("orientationchange",()=>setTimeout(()=>enviarAltura(true),250));
-if(window.ResizeObserver) new ResizeObserver(()=>enviarAltura()).observe(document.documentElement);
+/* Se observa .wrap, no documentElement: el documento se estira hasta el alto
+   del iframe y dejaría de reflejar los cambios reales del contenido. */
+if(window.ResizeObserver){
+  const obs=new ResizeObserver(()=>enviarAltura());
+  obs.observe(document.querySelector(".wrap"));
+}
 
 /* Las fotos llegan tarde y cambian el alto al entrar. */
 document.querySelectorAll(".retrato").forEach(img=>{
